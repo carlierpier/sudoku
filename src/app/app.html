@@ -1,0 +1,110 @@
+<main class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Sudoku home">
+      <span class="brand-mark" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+      <span>good <strong>grid</strong></span>
+    </a>
+    <div class="offline-label"><span class="online-dot"></span> READY TO PLAY</div>
+  </header>
+
+  <section class="intro">
+    <p class="eyebrow">{{ dateLabel }} <span>·</span> YOUR DAILY PUZZLE</p>
+    <h1>A little space<br />to <em>think.</em></h1>
+    <p class="intro-copy">Take a breath, find your rhythm, and let the numbers fall into place.</p>
+  </section>
+
+  <section class="game-card" aria-label="Sudoku game">
+    <div class="game-topline">
+      <div class="game-stats" aria-label="Game statistics">
+        <div class="stat"><span class="stat-label">TIME</span><strong>{{ formattedTime }}</strong></div>
+        <span class="stat-divider"></span>
+        <div class="stat"><span class="stat-label">MISTAKES</span><strong>{{ mistakes }}</strong></div>
+      </div>
+      <button class="new-game" type="button" (click)="newPuzzle()">
+        New puzzle
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.25 6.5h11.5M7 6.5V4.75h6V6.5m-6.75 0 .55 9h6.4l.55-9M8.25 9v4.25m3.5-4.25v4.25" /></svg>
+      </button>
+    </div>
+
+    <div class="sudoku-grid" role="grid" aria-label="Sudoku puzzle">
+      @for (cell of cells; track $index) {
+        <button
+          class="sudoku-cell"
+          type="button"
+          role="gridcell"
+          [attr.aria-label]="'Row ' + gridRow($index) + ', column ' + gridColumn($index) + (cell.value ? ', ' + cell.value : ', empty')"
+          [attr.aria-selected]="selectedIndex === $index"
+          [class.selected]="selectedIndex === $index"
+          [class.related]="isRelated($index)"
+          [class.same-number]="selectedDigit !== null && cell.value === selectedDigit"
+          [class.given]="cell.given"
+          [class.cell-error]="cell.error"
+          [class.box-right]="$index % 9 === 2 || $index % 9 === 5"
+          [class.box-bottom]="isBoxBottom($index)"
+          (click)="selectCell($index)"
+        >
+          @if (cell.value !== null) {
+            <span class="cell-value">{{ cell.value }}</span>
+          } @else {
+            <span class="cell-notes" aria-hidden="true">
+              @for (digit of digits; track digit) {
+                <span>{{ cell.notes.includes(digit) ? digit : '' }}</span>
+              }
+            </span>
+          }
+        </button>
+      }
+    </div>
+
+    <div class="game-feedback" [class.is-complete]="completed" aria-live="polite">
+      <span class="feedback-icon" aria-hidden="true">{{ completed ? '✦' : '✳' }}</span>
+      <span>{{ message }}</span>
+      @if (completed) {
+        <button type="button" class="restart-link" (click)="newPuzzle()">Play again</button>
+      }
+    </div>
+
+    <div class="game-actions" aria-label="Game actions">
+      <button type="button" class="action-button" (click)="undo()" [disabled]="!canUndo" aria-label="Undo last move">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4.5 9H14a6 6 0 0 1 0 12h-2" /></svg>
+        <span>Undo</span>
+      </button>
+      <button type="button" class="action-button" (click)="eraseCell()" aria-label="Erase selected square">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 4.5 11 11-5 5h-7l-6-6 10-10Zm2 13h8" /></svg>
+        <span>Erase</span>
+      </button>
+      <button type="button" class="action-button" [class.action-active]="notesMode" (click)="toggleNotes()" [attr.aria-pressed]="notesMode" aria-label="Toggle pencil notes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.25-.9L19 8.35a2.12 2.12 0 0 0-3-3L5.25 16.1 4 20Z" /></svg>
+        <span>Pencil</span>
+      </button>
+      <button type="button" class="action-button" (click)="useHint()" aria-label="Get a hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4m-2-19a7 7 0 0 0-4 12.75c.6.4 1 1.1 1 1.75h6c0-.65.4-1.35 1-1.75A7 7 0 0 0 12 2Z" /></svg>
+        <span>Hint</span>
+      </button>
+    </div>
+
+    <div class="number-pad" aria-label="Choose a number">
+      @for (digit of digits; track digit) {
+        <button
+          class="number-key"
+          type="button"
+          [class.number-selected]="selectedDigit === digit"
+          [disabled]="completed"
+          [attr.aria-label]="'Enter ' + digit + ', ' + countPlaced(digit) + ' placed'"
+          (click)="enterDigit(digit)"
+        >
+          <span>{{ digit }}</span>
+          <small>{{ countPlaced(digit) }}</small>
+        </button>
+      }
+    </div>
+    <p class="keyboard-hint">Tap a square, then choose a number <span>·</span> Keyboard works too</p>
+  </section>
+
+  <footer class="page-footer">
+    <span>Made for a clearer mind.</span>
+    <button type="button" (click)="restartPuzzle()">Start over</button>
+  </footer>
+</main>
