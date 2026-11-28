@@ -23,6 +23,13 @@ shell and game assets are cached for offline play after the first visit.
 npm run build
 ```
 
+## Deploy to GitHub Pages
+
+The workflow builds and deploys the app to
+[https://carlierpie.github.io/sudoku/](https://carlierpie.github.io/sudoku/) when
+changes are pushed to `master`. In the repository settings, set **Pages >
+Build and deployment > Source** to **GitHub Actions**.
+
 ## Checks
 
 ```bash
